@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from "react";
 
 // ── Simulated live data ───────────────────────────────────────────────────────
 const DEMO_CONTACTS = [
-  { id: 1, name: "Jordan M.", phone: "+15552104422", risk: "low", service: "Individual Therapy", zohoId: "5000000111" },
-  { id: 2, name: "Priya S.", phone: "+15553349021", risk: "low", service: "Group Counseling", zohoId: "5000000222" },
-  { id: 3, name: "Marcus T.", phone: "+15558817734", risk: "high", service: "Crisis Support", zohoId: "5000000333" },
-  { id: 4, name: "Diana F.", phone: "+15554451190", risk: "medium", service: "Substance Recovery", zohoId: "5000000444" },
+  { id: 1, name: "Jordan M.", phone: "+15552104422", risk: "low", service: "Annual Physical", zohoId: "5000000111" },
+  { id: 2, name: "Priya S.", phone: "+15553349021", risk: "low", service: "Cardiology Consult", zohoId: "5000000222" },
+  { id: 3, name: "Marcus T.", phone: "+15558817734", risk: "high", service: "Urgent Care", zohoId: "5000000333" },
+  { id: 4, name: "Diana F.", phone: "+15554451190", risk: "medium", service: "Chronic Disease Mgmt", zohoId: "5000000444" },
   { id: 5, name: "Unknown Caller", phone: "+15559876543", risk: null, service: null, zohoId: null },
 ];
 
@@ -13,13 +13,13 @@ const INITIAL_CALL_LOG = [
   { id: "c1", contactId: 1, type: "inbound", status: "completed", duration: "4m 32s", time: "10:14 AM", transcript: "Client discussed upcoming session. Confirmed Thursday appointment. Mood reported stable.", escalated: false, smsFollowUp: true, zohoLogged: true },
   { id: "c2", contactId: 3, type: "inbound", status: "missed", duration: null, time: "9:47 AM", transcript: null, escalated: true, smsFollowUp: true, zohoLogged: true },
   { id: "c3", contactId: 2, type: "outbound", status: "completed", duration: "2m 11s", time: "9:05 AM", transcript: "Confirmed group session for Friday. Client asked about parking.", escalated: false, smsFollowUp: false, zohoLogged: true },
-  { id: "c4", contactId: 4, type: "inbound", status: "voicemail", duration: "0m 48s", time: "8:33 AM", transcript: "Client left message about rescheduling Monday appointment.", escalated: false, smsFollowUp: true, zohoLogged: false },
+  { id: "c4", contactId: 4, type: "inbound", status: "voicemail", duration: "0m 48s", time: "8:33 AM", transcript: "Patient left message about rescheduling Monday appointment.", escalated: false, smsFollowUp: true, zohoLogged: false },
 ];
 
 const INITIAL_SMS_LOG = [
   { id: "s1", contactId: 1, direction: "outbound", text: "Hi Jordan, just confirming your Thursday session at 2pm. Reply YES to confirm.", time: "10:16 AM", status: "delivered", auto: true },
   { id: "s2", contactId: 1, direction: "inbound", text: "YES, I'll be there!", time: "10:19 AM", status: "received", auto: false },
-  { id: "s3", contactId: 3, direction: "outbound", text: "Hi Marcus, we missed your call. A care coordinator will follow up within the hour. This is urgent priority.", time: "9:48 AM", status: "delivered", auto: true },
+  { id: "s3", contactId: 3, direction: "outbound", text: "Hi Marcus, we missed your call. A patient coordinator will follow up within the hour. This is urgent priority.", time: "9:48 AM", status: "delivered", auto: true },
   { id: "s4", contactId: 4, direction: "outbound", text: "Hi Diana, we got your voicemail about rescheduling. We'll call you back shortly to find a new time.", time: "8:35 AM", status: "delivered", auto: true },
 ];
 
@@ -28,7 +28,7 @@ const AUTOMATION_RULES = [
   { id: "r2", trigger: "Call completed", action: "Log to Zoho CRM + attach AI transcript", active: true, icon: "✅", color: "#10b981" },
   { id: "r3", trigger: "Voicemail received", action: "Send callback SMS + create follow-up task in Zoho", active: true, icon: "📬", color: "#f59e0b" },
   { id: "r4", trigger: "New intake form submitted", action: "Send welcome SMS via Dialpad", active: true, icon: "🆕", color: "#6366f1" },
-  { id: "r5", trigger: "High-risk client calls", action: "Priority route to senior coordinator", active: true, icon: "⚠️", color: "#ef4444" },
+  { id: "r5", trigger: "High-priority patient calls", action: "Priority route to senior physician", active: true, icon: "⚠️", color: "#ef4444" },
   { id: "r6", trigger: "No contact for 3 days", action: "Auto-schedule outbound call + SMS reminder", active: false, icon: "⏰", color: "#94a3b8" },
 ];
 
@@ -131,9 +131,9 @@ export default function DialpadAutomationDemo() {
         contactId: 3,
         type: "missed",
         actions: [
-          "Auto-SMS sent to Marcus T.",
+          "Auto-SMS sent to patient",
           "Zoho task created: Follow up — high risk",
-          "Escalated to senior coordinator",
+          "Escalated to senior physician",
           "CRM record updated: Last contact = now"
         ]
       },
@@ -179,7 +179,7 @@ export default function DialpadAutomationDemo() {
         status: type === "missed" ? "missed" : type === "voicemail" ? "voicemail" : "completed",
         duration: type === "completed" ? "3m 12s" : type === "voicemail" ? "0m 55s" : null,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        transcript: type === "completed" ? "Client confirmed next appointment. Discussed medication concerns." : type === "voicemail" ? "Client left voicemail about rescheduling." : null,
+        transcript: type === "completed" ? "Patient confirmed next appointment. Discussed medication concerns." : type === "voicemail" ? "Client left voicemail about rescheduling." : null,
         escalated: type === "missed" && contact?.risk === "high",
         smsFollowUp: type !== "inbound",
         zohoLogged: type !== "voicemail"
@@ -197,7 +197,7 @@ export default function DialpadAutomationDemo() {
       // Add auto SMS
       if (type === "missed" || type === "voicemail") {
         const msgs = {
-          missed: `Hi ${contact?.name?.split(" ")[0]}, we missed your call. A care coordinator will follow up shortly.`,
+          missed: `Hi ${contact?.name?.split(" ")[0]}, we missed your call. A patient coordinator will follow up shortly.`,
           voicemail: `Hi ${contact?.name?.split(" ")[0]}, we received your voicemail and will call you back soon.`
         };
         const newSMS = {
@@ -253,7 +253,7 @@ export default function DialpadAutomationDemo() {
     { label: "Missed Calls", value: stats.missedCalls, icon: "📵", color: "#ef4444", sub: "Auto-SMS sent" },
     { label: "Auto-SMS Sent", value: stats.autoSMS, icon: "💬", color: "#10b981", sub: "0 manual needed" },
     { label: "Zoho Synced", value: stats.zohoSynced, icon: "🔄", color: "#f59e0b", sub: "CRM activities" },
-    { label: "Escalations", value: stats.escalations, icon: "⚡", color: "#ef4444", sub: "High-risk clients" },
+    { label: "Escalations", value: stats.escalations, icon: "⚡", color: "#ef4444", sub: "High-priority patients" },
   ];
 
   return (
@@ -279,8 +279,8 @@ export default function DialpadAutomationDemo() {
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
               <div style={{ width: 32, height: 32, borderRadius: 8, background: "linear-gradient(135deg,#6366f1,#8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>📞</div>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#f1f5f9", fontFamily: "'Sora',sans-serif" }}>Dialpad Hub</div>
-                <div style={{ fontSize: 9, color: "#475569", letterSpacing: "1px", textTransform: "uppercase" }}>Behavioral Health</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#f1f5f9", fontFamily: "'Sora',sans-serif" }}>MedFlow Calls</div>
+                <div style={{ fontSize: 9, color: "#475569", letterSpacing: "1px", textTransform: "uppercase" }}>Medical Practice</div>
               </div>
             </div>
             <LiveIndicator />
@@ -534,7 +534,7 @@ export default function DialpadAutomationDemo() {
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                   {[
-                    { type: "missed", icon: "📵", label: "Missed Call — High Risk Client", desc: "Marcus T. calls in. No one answers. Watch: auto-SMS fires, Zoho task created, escalation triggered.", color: "#ef4444", detail: ["Dialpad fires: call.state = missed", "Auto-SMS → Marcus: 'We missed your call...'", "Zoho task created: 'Follow up — high risk'", "Escalation alert → senior coordinator"] },
+                    { type: "missed", icon: "📵", label: "Missed Call — High Risk Client", desc: "Marcus T. calls in. No one answers. Watch: auto-SMS fires, Zoho task created, escalation triggered.", color: "#ef4444", detail: ["Dialpad fires: call.state = missed", "Auto-SMS → Marcus: 'We missed your call...'", "Zoho task created: 'Follow up — high risk'", "Escalation alert → senior physician"] },
                     { type: "completed", icon: "✅", label: "Call Completed — AI Transcript", desc: "Outbound call to Priya S. ends. Watch: transcript saved, Zoho activity logged, follow-up queued.", color: "#10b981", detail: ["Dialpad fires: call.state = hungup", "AI transcript extracted & summarized", "Zoho CRM: activity logged to contact", "Next follow-up task auto-scheduled"] },
                     { type: "voicemail", icon: "📬", label: "Voicemail Received", desc: "Diana F. leaves a voicemail. Watch: transcribed by Dialpad AI, callback SMS sent, Zoho task created.", color: "#f59e0b", detail: ["Dialpad fires: call.state = voicemail", "Dialpad AI transcribes voicemail", "Auto-SMS → Diana: 'We got your voicemail...'", "Zoho task: 'Return call within 2hrs'"] },
                     { type: "inbound", icon: "📞", label: "Inbound Call — Active", desc: "Jordan M. calls in and connects. Watch: live call indicator, CRM record pulled up, transcript starts.", color: "#6366f1", detail: ["Dialpad fires: call.state = ringing", "Zoho CRM: contact record surfaced", "AI transcription begins recording", "Call logged to activity timeline"] },

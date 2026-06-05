@@ -1,19 +1,19 @@
 import { useState, useEffect, useCallback } from "react";
 
-const STAGES = ["New Inquiry", "Initial Contact", "Assessment", "Onboarding", "Active Client"];
+const STAGES = ["New Patient", "Contacted", "Insurance Verified", "Appointment Set", "Active Patient"];
 const STAGE_COLORS = {
-  "New Inquiry": "#7eb8f7", "Initial Contact": "#a78bfa",
-  "Assessment": "#fb923c", "Onboarding": "#34d399", "Active Client": "#10b981",
+  "New Patient": "#7eb8f7", "Contacted": "#a78bfa",
+  "Insurance Verified": "#fb923c", "Appointment Set": "#34d399", "Active Patient": "#10b981",
 };
 const ZOHO_STAGE_MAP = {
-  "New Inquiry": "New", "Initial Contact": "Contacted",
-  "Assessment": "Qualified", "Onboarding": "Pre-Qualified", "Active Client": "Attempted to Contact",
+  "New Patient": "New", "Contacted": "Contacted",
+  "Insurance Verified": "Qualified", "Appointment Set": "Pre-Qualified", "Active Patient": "Attempted to Contact",
 };
-const SERVICES = ["Individual Therapy","Group Counseling","Crisis Support","Substance Recovery","Family Therapy","Psychiatric Services"];
+const SERVICES = ["Annual Physical","Cardiology Consult","Urgent Care Visit","Chronic Disease Mgmt","Pediatric Checkup","Specialist Referral"];
 const DEMO_CLIENTS = [
-  { id:"demo-1", name:"Jordan M.", service:"Individual Therapy", stage:"Active Client", lastContact:"Today", risk:"low", phone:"(555) 210-4422", email:"jordan@example.com", zohoId:null, tasks:["Monthly check-in scheduled"] },
-  { id:"demo-2", name:"Priya S.", service:"Group Counseling", stage:"Onboarding", lastContact:"Yesterday", risk:"low", phone:"(555) 334-9021", email:"priya@example.com", zohoId:null, tasks:["Send welcome packet","Schedule intake call"] },
-  { id:"demo-3", name:"Marcus T.", service:"Crisis Support", stage:"Assessment", lastContact:"3 days ago", risk:"high", phone:"(555) 881-7734", email:"marcus@example.com", zohoId:null, tasks:["Follow-up overdue ⚠️","Complete assessment form"] },
+  { id:"demo-1", name:"Jordan M.", service:"Annual Physical", stage:"Active Patient", lastContact:"Today", risk:"low", phone:"(555) 210-4422", email:"jordan@example.com", zohoId:null, tasks:["Monthly check-in scheduled"] },
+  { id:"demo-2", name:"Priya S.", service:"Cardiology Consult", stage:"Appointment Set", lastContact:"Yesterday", risk:"low", phone:"(555) 334-9021", email:"priya@example.com", zohoId:null, tasks:["Send welcome packet","Schedule intake call"] },
+  { id:"demo-3", name:"Marcus T.", service:"Urgent Care Visit", stage:"Insurance Verified", lastContact:"3 days ago", risk:"high", phone:"(555) 881-7734", email:"marcus@example.com", zohoId:null, tasks:["Follow-up overdue ⚠️","Complete assessment form"] },
 ];
 
 // ── Zoho API helpers ──────────────────────────────────────────────────────────
@@ -30,9 +30,9 @@ async function zohoCreateLead(token, form) {
       Phone: form.phone,
       Email: form.email,
       Lead_Source: "Web Form",
-      Lead_Status: ZOHO_STAGE_MAP["New Inquiry"],
+      Lead_Status: ZOHO_STAGE_MAP["New Patient"],
       Description: `Service: ${form.service}\nRisk: ${form.risk}\nNotes: ${form.notes}`,
-      Company: form.service || "Behavioral Health Client",
+      Company: form.service || "Medical Practice Client",
     }]
   };
   const res = await fetch("https://www.zohoapis.com/crm/v2/Leads", {
@@ -61,12 +61,12 @@ async function zohoFetchLeads(token) {
     const desc = l.Description || "";
     const serviceMatch = desc.match(/Service: ([^\n]+)/);
     const riskMatch = desc.match(/Risk: ([^\n]+)/);
-    const reverseStage = Object.entries(ZOHO_STAGE_MAP).find(([,v]) => v === l.Lead_Status)?.[0] || "New Inquiry";
+    const reverseStage = Object.entries(ZOHO_STAGE_MAP).find(([,v]) => v === l.Lead_Status)?.[0] || "New Patient";
     return {
       id: `zoho-${l.id}`, zohoId: l.id,
       name: [l.First_Name, l.Last_Name].filter(Boolean).join(" ") || "Unknown",
       phone: l.Phone || "—", email: l.Email || "—",
-      service: serviceMatch?.[1] || "Behavioral Health",
+      service: serviceMatch?.[1] || "Medical Practice",
       risk: riskMatch?.[1] || "low",
       stage: reverseStage,
       lastContact: "From Zoho CRM",
@@ -192,8 +192,8 @@ function IntakeForm({ onSubmit, onClose, liveMode }) {
                   {liveMode ? "🟢 ZOHO CRM ACTIONS" : "SIMULATED ACTIONS"}
                 </div>
                 {[
-                  liveMode?"✓ POST /crm/v2/Leads → creates real record":"✓ Create CRM record → New Inquiry stage",
-                  "✓ Lead_Status = New Inquiry",
+                  liveMode?"✓ POST /crm/v2/Leads → creates real record":"✓ Create CRM record → New Patient stage",
+                  "✓ Lead_Status = New Patient",
                   "✓ Service & risk saved in Description",
                   "✓ Pipeline auto-updates in real time"
                 ].map(a=><div key={a} style={{ fontSize:11, color:"#0c4a6e", marginBottom:3 }}>{a}</div>)}
@@ -266,9 +266,9 @@ export default function BehavioralHealthCRMLive() {
         const newClient = {
           id: `zoho-${zohoId}`, zohoId,
           name: form.name, service: form.service,
-          stage: "New Inquiry", lastContact: "Just now",
+          stage: "New Patient", lastContact: "Just now",
           risk: form.risk, phone: form.phone||"—", email: form.email||"—",
-          tasks: ["Created in Zoho CRM ✓","Initial call within 24hrs","Assign care coordinator"],
+          tasks: ["Created in Zoho CRM ✓","Initial call within 24hrs","Assign patient coordinator"],
           fromZoho: true,
         };
         setClients(c=>[newClient,...c]);
@@ -279,9 +279,9 @@ export default function BehavioralHealthCRMLive() {
       const newClient = {
         id: `demo-${Date.now()}`, zohoId: null,
         name: form.name, service: form.service,
-        stage: "New Inquiry", lastContact: "Just now",
+        stage: "New Patient", lastContact: "Just now",
         risk: form.risk, phone: form.phone||"—", email: form.email||"—",
-        tasks: ["Send welcome SMS/email ✓","Initial call within 24hrs","Assign care coordinator"],
+        tasks: ["Send welcome SMS/email ✓","Initial call within 24hrs","Assign patient coordinator"],
       };
       setClients(c=>[newClient,...c]);
       setShowIntake(false);
@@ -303,9 +303,9 @@ export default function BehavioralHealthCRMLive() {
   };
 
   const total = clients.length;
-  const active = clients.filter(c=>c.stage==="Active Client").length;
+  const active = clients.filter(c=>c.stage==="Active Patient").length;
   const highRisk = clients.filter(c=>c.risk==="high").length;
-  const newInquiries = clients.filter(c=>c.stage==="New Inquiry").length;
+  const newInquiries = clients.filter(c=>c.stage==="New Patient").length;
   const byStage = STAGES.reduce((acc,s)=>{ acc[s]=clients.filter(c=>c.stage===s); return acc; },{});
 
   if (!setupDone) return <TokenSetup onSave={handleSetup}/>;
@@ -333,8 +333,8 @@ export default function BehavioralHealthCRMLive() {
         {/* Sidebar */}
         <div style={{ width:224, background:"linear-gradient(180deg,#1e3a5f 0%,#0f2340 100%)", padding:"28px 0", display:"flex", flexDirection:"column", flexShrink:0 }}>
           <div style={{ padding:"0 20px 24px" }}>
-            <div style={{ fontSize:15, fontWeight:800, color:"#fff", fontFamily:"'Sora',sans-serif" }}>CareFlow CRM</div>
-            <div style={{ fontSize:10, color:"#7dd3fc", marginTop:3, letterSpacing:"1px", textTransform:"uppercase" }}>Behavioral Health</div>
+            <div style={{ fontSize:15, fontWeight:800, color:"#fff", fontFamily:"'Sora',sans-serif" }}>MedFlow CRM</div>
+            <div style={{ fontSize:10, color:"#7dd3fc", marginTop:3, letterSpacing:"1px", textTransform:"uppercase" }}>Medical Practice</div>
             <div style={{ marginTop:10, display:"flex", alignItems:"center", gap:6, background:"rgba(255,255,255,0.06)", borderRadius:8, padding:"6px 10px" }}>
               <div style={{ width:7, height:7, borderRadius:"50%", background:liveMode?"#34d399":"#f59e0b", flexShrink:0 }}/>
               <span style={{ fontSize:10, color:liveMode?"#34d399":"#f59e0b", fontWeight:700 }}>{liveMode?"Live · Zoho Connected":"Demo Mode"}</span>
@@ -357,8 +357,8 @@ export default function BehavioralHealthCRMLive() {
               ⚙ Change Token
             </button>
             <div style={{ background:"rgba(255,255,255,0.04)", borderRadius:8, padding:10 }}>
-              <div style={{ fontSize:9, color:"#7dd3fc", fontWeight:700, letterSpacing:"0.8px", textTransform:"uppercase", marginBottom:4 }}>HIPAA Notice</div>
-              <div style={{ fontSize:9, color:"#475569", lineHeight:1.5 }}>No PHI stored in this interface. Data flows directly to your Zoho account.</div>
+              <div style={{ fontSize:9, color:"#7dd3fc", fontWeight:700, letterSpacing:"0.8px", textTransform:"uppercase", marginBottom:4 }}>HIPAA Compliant</div>
+              <div style={{ fontSize:9, color:"#475569", lineHeight:1.5 }}>Patient data flows directly to your Zoho CRM. HIPAA-conscious workflows.</div>
             </div>
           </div>
         </div>
@@ -383,7 +383,7 @@ export default function BehavioralHealthCRMLive() {
           <div style={{ flex:1, overflow:"auto", padding:24 }}>
             <div style={{ display:"flex", gap:14, marginBottom:24, flexWrap:"wrap" }}>
               <KPICard label="Total Clients" value={total} icon="👥" color="#2d6a9f" sub={liveMode?"From Zoho CRM":"Demo data"}/>
-              <KPICard label="Active Clients" value={active} icon="✅" color="#10b981" sub={`${total?Math.round(active/total*100):0}% conversion`}/>
+              <KPICard label="Active Patients" value={active} icon="✅" color="#10b981" sub={`${total?Math.round(active/total*100):0}% conversion`}/>
               <KPICard label="New Inquiries" value={newInquiries} icon="📋" color="#7b61ff" sub="Awaiting contact"/>
               <KPICard label="High Risk" value={highRisk} icon="⚠️" color="#ef4444" sub="Needs attention"/>
             </div>

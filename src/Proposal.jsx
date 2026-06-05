@@ -202,7 +202,7 @@ const PACKAGES = [
     price: "$6,500",
     period: "one-time",
     color: ACCENT,
-    desc: "Perfect for small behavioral health practices getting started.",
+    desc: "Perfect for small medical practice practices getting started.",
     features: [
       "Zoho CRM setup (up to 3 users)",
       "Behavioral health pipeline (5 stages)",
@@ -216,7 +216,7 @@ const PACKAGES = [
     highlight: false,
   },
   {
-    name: "CareFlow Pro",
+    name: "MedFlow Pro",
     price: "$10,500",
     period: "one-time",
     color: "#7C3AED",
@@ -243,7 +243,7 @@ const PACKAGES = [
     color: GOLD,
     desc: "Multi-location orgs with complex workflows and compliance needs.",
     features: [
-      "Everything in CareFlow Pro",
+      "Everything in MedFlow Pro",
       "Unlimited users",
       "Multi-location setup",
       "HIPAA workflow audit & documentation",
@@ -296,7 +296,7 @@ export default function Proposal() {
         <div style={{ maxWidth: 960, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", height: 52 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <div style={{ width: 28, height: 28, borderRadius: 7, background: `linear-gradient(135deg,${ACCENT},#7C3AED)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>⚡</div>
-            <span style={{ fontSize: 13, fontWeight: 900, color: DARK, letterSpacing: "-0.3px" }}>CareFlow Proposal</span>
+            <span style={{ fontSize: 13, fontWeight: 900, color: DARK, letterSpacing: "-0.3px" }}>MedFlow Proposal</span>
           </div>
           <div style={{ display: "flex", gap: 4 }}>
             {nav.map(n => (
@@ -316,16 +316,16 @@ export default function Proposal() {
           ))}
           <div style={{ position: "relative" }}>
             <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
-              <Tag color="#7DD3FC">Behavioral Health</Tag>
+              <Tag color="#7DD3FC">Medical Practice</Tag>
               <Tag color={ACCENT2}>Zoho CRM</Tag>
               <Tag color="#C4B5FD">Dialpad</Tag>
               <Tag color={GOLD}>HIPAA-Conscious</Tag>
             </div>
             <div style={{ fontSize: 32, fontWeight: 800, color: "#fff", fontFamily: "'Playfair Display', serif", lineHeight: 1.25, marginBottom: 12, maxWidth: 560 }}>
-              CareFlow: Zoho CRM & Dialpad Automation System
+              MedFlow: Zoho CRM & Dialpad Automation System
             </div>
             <div style={{ fontSize: 14, color: "#94A3B8", lineHeight: 1.7, maxWidth: 540, marginBottom: 28 }}>
-              Prepared for <strong style={{ color: "#7DD3FC" }}>Kylie Smith</strong> — a fully integrated intake pipeline, communication automation, and KPI dashboard purpose-built for your behavioral health organization.
+              Prepared for <strong style={{ color: "#7DD3FC" }}>Your Practice</strong> — a fully integrated intake pipeline, communication automation, and KPI dashboard purpose-built for your medical practice organization.
             </div>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               {[["📅", "4-Week Delivery"], ["⚡", "Full Automation"], ["🔒", "HIPAA-Conscious"], ["📊", "Live KPI Dashboard"]].map(([icon, label]) => (
@@ -521,7 +521,7 @@ export default function Proposal() {
               ))}
             </div>
             <div style={{ marginTop: 14, fontSize: 11, color: "#94A3B8", lineHeight: 1.6 }}>
-              💡 <strong style={{ color: MID }}>Year 1 value example:</strong> CareFlow Pro ($10,500) + Growth Retainer × 12 ($30,000) = <strong style={{ color: DARK }}>$40,500 total value delivered</strong>
+              💡 <strong style={{ color: MID }}>Year 1 value example:</strong> MedFlow Pro ($10,500) + Growth Retainer × 12 ($30,000) = <strong style={{ color: DARK }}>$40,500 total value delivered</strong>
             </div>
           </div>
         </section>
@@ -566,7 +566,7 @@ export default function Proposal() {
 
           {/* footer */}
           <div style={{ textAlign: "center", marginTop: 32, fontSize: 10, color: "#CBD5E1" }}>
-            This proposal was prepared specifically for Kylie Smith · Behavioral Health Organization · {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+            This proposal was prepared specifically for Your Practice · Medical Practice Organization · {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
           </div>
         </section>
 
